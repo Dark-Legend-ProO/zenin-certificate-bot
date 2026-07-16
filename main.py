@@ -90,3 +90,9 @@ async def on_member_update(before, after):
 print("TOKEN EXISTS:", bool(TOKEN))
 print("TOKEN LENGTH:", len(TOKEN) if TOKEN else 0)
 print("TOKEN STARTS:", TOKEN[:5] if TOKEN else "NONE")
+
+try:
+    bot.run(TOKEN.strip())
+except Exception:
+    import traceback
+    traceback.print_exc()
