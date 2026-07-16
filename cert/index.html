@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenin Clan Certificate Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&family=Roboto+Condensed:wght@400;700&display=swap');
+        
+        /* Load Another Danger Font */
+        @font-face {
+            font-family: 'Another Danger';
+            src: url('https://db.onlinewebfonts.com/t/20e2ef5b1e60f066b17c183aa1697204.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        :root {
+            --bg-dark: #060202;
+            --panel-bg: rgba(12, 4, 4, 0.9);
+            --border-dark-red: #3a1212;
+            --accent-bright-red: #da1212;
+            --glow-red: #ff1a1a;
+            --text-silver: #d1d1d1;
+            --text-dark-red: #8c0f0f;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-color: #030101;
+            font-family: 'Roboto Condensed', sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .workspace {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Control Panel Styles */
+        #control-panel {
+            width: 450px;
+            min-width: 400px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border-right: 2px solid var(--border-dark-red);
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.8);
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .cp-title {
+            font-family: 'Cinzel', serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            color: #fff;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-dark-red);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #b39999;
+            font-weight: bold;
+        }
+
+        .input-field {
+            background: #0a0303;
+            border: 1px solid var(--border-dark-red);
+            color: #fff;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 6px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-bright-red);
+            box-shadow: 0 0 10px rgba(218, 18, 18, 0.3);
+            background: #120505;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            flex: 1;
+            background: rgba(218, 18, 18, 0.15);
+            border: 1px solid var(--accent-bright-red);
+            color: #fff;
+            font-family: 'Cinzel', sans-serif;
+            text-transform: uppercase;
+            padding: 14px 10px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(218, 18, 18, 0.2);
+        }
+
+        .btn-action:hover {
+            background: var(--accent-bright-red);
+            box-shadow: 0 0 25px var(--glow-red);
+        }
+
+        /* Preview Container */
+        .preview-container {
+            flex-grow: 1;
+            background: rgba(5, 1, 1, 0.6);
+            padding: 40px;
+            box-sizing: border-box;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Certificate Rendering Frame */
+        #render-area {
+            width: 1200px;
+            height: 540px;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 50%, transparent 20%, rgba(0,0,0,0.95)),
+                radial-gradient(circle at 50% 50%, rgba(100, 10, 10, 0.15) 0%, transparent 60%);
+            position: relative;
+            box-sizing: border-box;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border: 4px double #5a1a1a;
+            outline: 2px solid #1a0505;
+            outline-offset: -12px;
+        }
+
+        /* Decorative Borders and Lines */
+        .cert-inner-border {
+            position: absolute;
+            top: 20px; left: 20px; right: 20px; bottom: 20px;
+            border: 1px solid rgba(140, 25, 25, 0.3);
+            pointer-events: none;
+        }
+
+        .header-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            width: 60%;
+            margin-top: 5px;
+        }
+
+        .line-wing {
+            height: 1px;
+            flex-grow: 1;
+            background: linear-gradient(to right, transparent, var(--text-dark-red), transparent);
+        }
+
+        /* Typography Formats */
+        .clan-title {
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            letter-spacing: 12px;
+            color: #bfa3a3;
+            text-transform: uppercase;
+            margin: 0;
+            padding-left: 12px;
+        }
+
+        .certificate-main-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 64px;
+            color: var(--text-silver);
+            margin: 10px 0;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px #000, 0 0 15px rgba(255,255,255,0.1);
+        }
+
+        .sub-tagline {
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            letter-spacing: 6px;
+            color: var(--accent-bright-red);
+            text-transform: uppercase;
+            margin: 0 0 25px 0;
+        }
+
+        .certifies-text {
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: #8c8282;
+            text-transform: uppercase;
+            margin: 0 0 15px 0;
+        }
+
+        .name-display {
+            font-family: 'Another Danger', 'Cinzel', cursive, serif;
+            font-size: 64px;
+            color: #e6e6e6;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 5px 0 15px 0;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1), 3px 3px 0px #000;
+            max-width: 90%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+
+        .recognition-text {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #8c8282;
+            text-transform: uppercase;
+            max-width: 600px;
+            text-align: center;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        /* Footer Signature Block Layouts */
+        .cert-footer {
+            position: absolute;
+            bottom: 40px;
+            width: calc(100% - 160px);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 40px;
+        }
+
+        .signature-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 180px;
+        }
+
+        .sig-name {
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: var(--accent-bright-red);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .sig-title {
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: #5e5454;
+            text-transform: uppercase;
+            border-top: 1px solid rgba(140, 25, 25, 0.4);
+            padding-top: 6px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .footer-center-kanji {
+            font-family: 'Cinzel', serif;
+            font-size: 24px;
+            letter-spacing: 6px;
+            color: #3d1212;
+            text-transform: uppercase;
+            margin-bottom: -5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace">
+        
+        <div id="control-panel">
+            <div class="cp-title">Certificate Editor</div>
+            
+            <div class="input-group">
+                <label for="input-name">Recipient Name</label>
+                <input type="text" id="input-name" class="input-field" value="[NAME HERE]" placeholder="Type name here...">
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-action" onclick="exportCertificate()">Export Image</button>
+                <button class="btn-action" onclick="copyCertificate()">Copy Image</button>
+            </div>
+        </div>
+
+        <div class="preview-container">
+            <div id="render-area">
+                <div class="cert-inner-border"></div>
+
+                <p class="clan-title">Zenin Clan</p>
+                
+                <div class="header-line">
+                    <div class="line-wing"></div>
+                    <div class="line-wing"></div>
+                </div>
+
+                <h1 class="certificate-main-title">Certificate</h1>
+                <p class="sub-tagline">of Official Zenin Clan</p>
+
+                <p class="certifies-text">This Certifies That</p>
+                
+                <div class="name-display" id="output-name">[NAME HERE]</div>
+
+                <p class="recognition-text">Is recognized as an official member<br>of the Zenin Clan.</p>
+
+                <div class="cert-footer">
+                    <div class="signature-block">
+                        <span class="sig-name">SUKUNA</span>
+                        <span class="sig-title">Founder</span>
+                    </div>
+
+                    <div class="footer-center-kanji">禪院家</div>
+
+                    <div class="signature-block">
+                        <span class="sig-name">KING</span>
+                        <span class="sig-title">Co-Founder</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const inputName = document.getElementById('input-name');
+        const outputName = document.getElementById('output-name');
+        
+        inputName.addEventListener('input', () => {
+            outputName.textContent = inputName.value || '[NAME HERE]';
+        });
+
+        const canvasOptions = {
+            scale: 2, 
+            backgroundColor: '#060202',
+            useCORS: true,
+            logging: false
+        };
+
+        function exportCertificate() {
+            const target = document.getElementById('render-area');
+            html2canvas(target, canvasOptions).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Zenin Official Certificate.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        function copyCertificate() {
+            const target = document.getElementById('render-area');
+            const btn = document.querySelector('button[onclick="copyCertificate()"]');
+            
+            html2canvas(target, canvasOptions).then(canvas => {
+                canvas.toBlob(blob => {
+                    navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]).then(() => {
+                        const originalText = btn.textContent;
+                        btn.textContent = "Copied!";
+                        setTimeout(() => btn.textContent = originalText, 2000);
+                    }).catch(err => {
+                        console.error('Could not copy image: ', err);
+                        alert('Failed to copy image automatically. Try downloading it instead.');
+                    });
+                }, 'image/png');
+            });
+        }
+    </script>
+</body>
+</html>
