@@ -76,7 +76,7 @@ async def on_member_update(before, after):
 
         image = await generate_certificate(after.display_name)
 
-        channel = bot.get_channel(1533326801055514776)
+        channel = bot.get_channel(CHANNEL_ID)
 
         if channel:
             await channel.send(
