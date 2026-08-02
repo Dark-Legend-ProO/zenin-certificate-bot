@@ -76,11 +76,11 @@ async def on_member_update(before, after):
 
         image = await generate_certificate(after.display_name)
 
-        channel = bot.get_channel(CHANNEL_ID)
+        channel = bot.get_channel(1533326801055514776)
 
         if channel:
             await channel.send(
-                content=f"🎉 Congratulations {after.mention}! Welcome to the Zenin Clan.",
+                content=f"🎉 Congratulations {after.mention}! Welcome to the ZN Clan.",
                 file=discord.File(image)
             )
 
